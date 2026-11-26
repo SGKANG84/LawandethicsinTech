@@ -1,0 +1,1403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ISO 42001 Readiness Checker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f3f5f6;
+        --surface: #ffffff;
+        --surface-2: #e9edee;
+        --ink: #15222d;
+        --ink-2: #44565f;
+        --line: #d3dbde;
+        --accent: #0b5563;
+        --accent-hover: #08434d;
+        --accent-soft: #dcebee;
+        --on-accent: #ffffff;
+        --good: #1c7a44;
+        --warn: #96690a;
+        --bad: #b03327;
+        --good-bg: #e2f1e7;
+        --warn-bg: #f7ecd2;
+        --bad-bg: #f9e3e0;
+        --sel-bg: #e3eff1;
+        --shadow: 0 1px 2px rgba(21, 34, 45, .06), 0 8px 24px rgba(21, 34, 45, .06);
+        --radius: 10px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d141a;
+          --surface: #16212b;
+          --surface-2: #1f2d3a;
+          --ink: #e9eff3;
+          --ink-2: #a9bac4;
+          --line: #2b3c49;
+          --accent: #3798ab;
+          --accent-hover: #45aabb;
+          --accent-soft: #17333b;
+          --on-accent: #08161a;
+          --good: #4cc07a;
+          --warn: #e0aa3e;
+          --bad: #e06a5c;
+          --good-bg: #14301f;
+          --warn-bg: #38300f;
+          --bad-bg: #3a1d18;
+          --sel-bg: #17333b;
+          --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      button { font: inherit; cursor: pointer; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 28px 20px 120px; }
+      @media (max-width: 560px) { .wrap { padding: 20px 14px 132px; } }
+
+      /* ---------- Intro ---------- */
+      .kicker {
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
+        color: var(--accent); font-weight: 600; margin: 0 0 14px;
+      }
+      h1.display {
+        font-family: "Newsreader", Georgia, serif;
+        font-weight: 600; font-size: clamp(34px, 6vw, 52px);
+        line-height: 1.08; letter-spacing: -.01em; margin: 0 0 16px;
+      }
+      .lede { font-size: 18px; color: var(--ink-2); margin: 0 0 22px; max-width: 640px; }
+      .lede strong { color: var(--ink); }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
+      .chips li {
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px;
+        background: var(--surface); border: 1px solid var(--line);
+        padding: 7px 12px; border-radius: 999px; color: var(--ink-2);
+      }
+      .chips li b { color: var(--ink); font-weight: 600; }
+      .panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px;
+      }
+      .panel h2 { font-size: 17px; margin: 0 0 10px; font-weight: 600; }
+      .panel p { margin: 0 0 10px; color: var(--ink-2); }
+      .panel p:last-child { margin-bottom: 0; }
+      .getlist { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+      .getlist li { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-2); }
+      .getlist li b { color: var(--ink); }
+      .getlist .n {
+        flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+        background: var(--accent-soft); color: var(--accent);
+        font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600;
+        display: flex; align-items: center; justify-content: center; margin-top: 1px;
+      }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 28px; }
+      @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+      .startrow { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .btn {
+        min-height: 48px; padding: 12px 22px; border-radius: 8px;
+        border: 1px solid transparent; font-weight: 600; font-size: 16px;
+        display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+        background: var(--accent); color: var(--on-accent); text-decoration: none;
+      }
+      .btn:hover { background: var(--accent-hover); }
+      .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+      .btn.ghost:hover { background: var(--surface-2); }
+      .btn.small { min-height: 40px; padding: 8px 14px; font-size: 14.5px; }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .byline { margin-top: 18px; color: var(--ink-2); font-size: 14.5px; }
+      .byline b { color: var(--ink); }
+      .disclaimer { font-size: 13px; color: var(--ink-2); margin-top: 26px; max-width: 680px; }
+      .disclaimer b { color: var(--ink); }
+
+      /* ---------- Progress ---------- */
+      .progress { margin: 4px 0 22px; }
+      .progress .meta {
+        display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+        color: var(--ink-2); letter-spacing: .04em; margin-bottom: 8px;
+      }
+      .track { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+      .track > div { height: 100%; background: var(--accent); border-radius: 99px; transition: width .35s ease; }
+
+      /* ---------- Questions ---------- */
+      .sechead { margin: 0 0 6px; }
+      .sechead .clause {
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; letter-spacing: .12em;
+        text-transform: uppercase; color: var(--accent); font-weight: 600;
+      }
+      .sechead h2 {
+        font-family: "Newsreader", Georgia, serif; font-weight: 600;
+        font-size: clamp(26px, 4.5vw, 34px); line-height: 1.15; margin: 6px 0 8px;
+      }
+      .sechead p { color: var(--ink-2); margin: 0 0 20px; max-width: 640px; }
+      .qcard {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px;
+      }
+      .qcard .qtop { display: flex; align-items: flex-start; gap: 12px; }
+      .ref {
+        flex: 0 0 auto; font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600;
+        background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line);
+        padding: 3px 8px; border-radius: 6px; margin-top: 3px; white-space: nowrap;
+      }
+      .qtext { font-size: 17px; font-weight: 600; line-height: 1.4; margin: 0; }
+      .qhint { color: var(--ink-2); font-size: 14.5px; margin: 8px 0 0 0; }
+      .qhint b { color: var(--ink); font-weight: 600; }
+      .opts { display: grid; gap: 8px; margin-top: 16px; }
+      .opt {
+        display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+        min-height: 48px; padding: 10px 14px; border-radius: 8px;
+        background: var(--surface); border: 1.5px solid var(--line); color: var(--ink);
+      }
+      .opt:hover { border-color: var(--accent); }
+      .opt .dot {
+        flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%;
+        border: 2px solid var(--ink-2); position: relative;
+      }
+      .opt[aria-pressed="true"] { border-color: var(--accent); background: var(--sel-bg); }
+      .opt[aria-pressed="true"] .dot { border-color: var(--accent); }
+      .opt[aria-pressed="true"] .dot::after {
+        content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent);
+      }
+      .opt .olabel { font-weight: 600; font-size: 15.5px; }
+      .opt .odesc { color: var(--ink-2); font-size: 13.5px; display: block; font-weight: 400; }
+      .opt.na { border-style: dashed; }
+      .opt.na .olabel { font-weight: 500; color: var(--ink-2); }
+      .unanswered-flag {
+        display: none; margin-top: 12px; font-size: 13px; color: var(--warn); font-weight: 600;
+      }
+      .qcard.missing .unanswered-flag { display: block; }
+
+      /* ---------- Sticky nav ---------- */
+      .footnav {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+        background: var(--surface); border-top: 1px solid var(--line);
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      }
+      .footnav .inner {
+        max-width: 880px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
+      }
+      .footnav .count { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink-2); margin-right: auto; }
+      .footnav .btn { min-height: 46px; }
+
+      /* ---------- Results ---------- */
+      .scorecard {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 26px 22px; display: flex; gap: 26px; align-items: center;
+        flex-wrap: wrap; margin-bottom: 16px;
+      }
+      .ringwrap { position: relative; width: 168px; height: 168px; flex: 0 0 auto; margin: 0 auto; }
+      .ringwrap svg { transform: rotate(-90deg); display: block; }
+      .ring-bg { stroke: var(--surface-2); }
+      .ring-fg { transition: stroke-dashoffset 1s ease; }
+      .ring-center {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+      }
+      .ring-center .pct {
+        font-family: "Newsreader", Georgia, serif; font-size: 46px; font-weight: 700; line-height: 1;
+      }
+      .ring-center .of { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-2); letter-spacing: .08em; margin-top: 4px; }
+      .scoreinfo { flex: 1 1 300px; }
+      .band {
+        display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 600;
+        letter-spacing: .1em; text-transform: uppercase; padding: 5px 11px; border-radius: 999px; margin-bottom: 10px;
+      }
+      .band.good { background: var(--good-bg); color: var(--good); }
+      .band.mid { background: var(--accent-soft); color: var(--accent); }
+      .band.warn { background: var(--warn-bg); color: var(--warn); }
+      .band.bad { background: var(--bad-bg); color: var(--bad); }
+      .scoreinfo h2 { font-family: "Newsreader", Georgia, serif; font-size: 28px; font-weight: 600; margin: 0 0 8px; line-height: 1.2; }
+      .scoreinfo p { color: var(--ink-2); margin: 0; }
+      .sectiontitle {
+        font-family: "Newsreader", Georgia, serif; font-size: 24px; font-weight: 600;
+        margin: 30px 0 6px;
+      }
+      .sectionsub { color: var(--ink-2); margin: 0 0 16px; font-size: 15px; }
+      .heat { display: grid; gap: 10px; }
+      .heatrow {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center;
+      }
+      .heatrow .hname { font-weight: 600; font-size: 15.5px; }
+      .heatrow .hclause { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-2); display: block; font-weight: 400; }
+      .heatrow .hpct { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 17px; text-align: right; }
+      .heatrow .hbar { grid-column: 1 / -1; height: 9px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+      .heatrow .hbar > div { height: 100%; border-radius: 99px; transition: width .6s ease; }
+      .heatrow .hband { grid-column: 1 / -1; font-size: 13px; }
+      .fill-good { background: var(--good); } .fill-mid { background: var(--accent); }
+      .fill-warn { background: var(--warn); } .fill-bad { background: var(--bad); }
+      .txt-good { color: var(--good); } .txt-warn { color: var(--warn); } .txt-bad { color: var(--bad); }
+      .gapitem {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start;
+      }
+      .gapitem .rank {
+        flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; margin-top: 1px;
+        background: var(--bad-bg); color: var(--bad); font-family: "IBM Plex Mono", monospace;
+        font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+      }
+      .gapitem h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; }
+      .gapitem p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+      .gapitem p b { color: var(--ink); }
+      .strengths { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+      .strengths li {
+        background: var(--good-bg); color: var(--good); font-size: 13.5px; font-weight: 600;
+        padding: 7px 12px; border-radius: 999px;
+      }
+      .cta {
+        margin-top: 34px; background: var(--accent); color: #fff; border-radius: var(--radius);
+        padding: 26px 24px;
+      }
+      @media (prefers-color-scheme: dark) { .cta { color: #eaf6f8; } }
+      .cta h2 { font-family: "Newsreader", Georgia, serif; font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+      .cta p { margin: 0 0 14px; opacity: .92; max-width: 620px; }
+      .cta ul { margin: 0 0 18px; padding-left: 20px; }
+      .cta li { margin-bottom: 6px; }
+      .cta .btn { background: #fff; color: var(--accent); }
+      .cta .btn:hover { background: var(--accent-soft); }
+      @media (prefers-color-scheme: dark) { .cta .btn { color: #0b3d46; } }
+      .resultactions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .savehint { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+      .byline a { color: var(--accent); }
+      .band.na { background: var(--surface-2); color: var(--ink-2); }
+      .flagbox {
+        background: var(--warn-bg); border: 1px solid var(--warn); border-radius: var(--radius);
+        padding: 14px 16px; margin-bottom: 16px; font-size: 15px; color: var(--ink);
+      }
+      .flagbox b { color: var(--warn); }
+      .buynote {
+        background: var(--accent-soft); border-radius: var(--radius);
+        padding: 12px 14px; margin: -6px 0 16px; font-size: 14.5px; color: var(--ink);
+      }
+      .buynote .undorow { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .autobadge {
+        display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600;
+        background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 5px 10px;
+      }
+      .qcard.is-auto-na { border-color: var(--accent); }
+      .buyautonote {
+        background: var(--accent-soft); border-radius: var(--radius);
+        padding: 12px 14px; margin: 0 0 16px; font-size: 14.5px; color: var(--ink);
+      }
+      .cta .prices { display: grid; gap: 0; margin: 0 0 18px; }
+      .cta .prow {
+        display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+        border-top: 1px solid rgba(255, 255, 255, .28); padding: 12px 0 4px;
+      }
+      .cta .prow span:first-child { flex: 1 1 340px; }
+      .cta .pamt { font-family: "IBM Plex Mono", monospace; font-weight: 600; white-space: nowrap; }
+      .cta .ctabtns { display: flex; flex-wrap: wrap; gap: 10px; }
+      .cta .btn.ghostlight { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .65); }
+      .cta .btn.ghostlight:hover { background: rgba(255, 255, 255, .12); }
+      .cta .mail { margin: 14px 0 0; font-size: 14.5px; }
+      .cta .mail a { color: #fff; }
+      .cta .disc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 18px; }
+      @media (max-width: 640px) { .cta .disc { grid-template-columns: 1fr; } }
+      .cta .discbox { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .3); border-radius: 8px; padding: 14px 16px; }
+      .cta .discbox h3 { margin: 0 0 8px; font-size: 15.5px; }
+      .cta .discbox ul { margin: 0; padding-left: 18px; }
+      .cta .discbox li { margin-bottom: 5px; font-size: 14.5px; line-height: 1.45; }
+      .cta .scope { font-size: 14.5px; margin: 0 0 16px; opacity: .95; }
+      .cta .mailopts { display: grid; gap: 14px; margin: 0 0 4px; }
+      .cta .mailopt { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .3); border-radius: 8px; padding: 16px; }
+      .cta .mailopt h3 { margin: 0 0 4px; font-size: 17px; }
+      .cta .mailopt .mailoptsub { margin: 0 0 12px; font-size: 14.5px; }
+      .cta .plainmail { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 600; -webkit-user-select: all; user-select: all; overflow-wrap: anywhere; }
+      .cta .addrline { margin: 12px 0 0; font-size: 14.5px; }
+      .hidden { display: none !important; }
+      @media (prefers-reduced-motion: reduce) {
+        .track > div, .ring-fg, .heatrow .hbar > div { transition: none; }
+      }
+      @media print {
+        .footnav, .resultactions, .cta .btn { display: none; }
+        body { background: #fff; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="app"></main>
+    <div class="footnav hidden" id="footnav">
+      <div class="inner">
+        <span class="count" id="navcount"></span>
+        <button class="btn ghost" id="btnback" type="button">Back</button>
+        <button class="btn ghost hidden" id="btnresults" type="button">View results</button>
+        <button class="btn" id="btnnext" type="button">Continue</button>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      /* ============================================================
+         ISO/IEC 42001:2023 readiness self-assessment.
+         Questions are original paraphrases of the standard's
+         requirements — the standard's text is not reproduced.
+         Answer scale (maturity):
+           0 Not started · 1 Ad hoc · 2 Defined · 3 Embedded · "na"
+         ============================================================ */
+      var SCALE = [
+        { v: 0, label: "Not started", desc: "Nothing in place yet" },
+        { v: 1, label: "Ad hoc", desc: "Happens informally, not documented" },
+        { v: 2, label: "Defined", desc: "Documented and mostly followed" },
+        { v: 3, label: "Embedded", desc: "Documented, followed, and evidenced" }
+      ];
+
+      var SECTIONS = [
+        {
+          title: "Context & scope",
+          clause: "Clause 4 · Context of the organization",
+          blurb: "Auditors start here: what affects your AI decisions, who cares about them, and exactly which AI systems your management system covers.",
+          questions: [
+            {
+              ref: "4.1 · 4.2",
+              q: "Have you identified the internal and external issues — regulation, market pressure, customer and stakeholder expectations — that should shape how you govern AI?",
+              hint: "Auditors look for a short, current record of these issues and needs, and evidence it gets reviewed — not a one-off workshop slide.",
+              fix: "Create a dated register of the issues and interested-party needs that affect your AI governance, assign an owner, and review it at least annually."
+            },
+            {
+              ref: "4.3",
+              q: "Is the scope of your AI management system written down — which AI systems, teams, sites, and activities it covers?",
+              hint: "A defined scope is a Stage 1 document-review item. Vague scope statements are one of the most common early findings.",
+              fix: "Write a one-page scope statement naming the AI systems, business units, and locations covered, and have leadership approve it."
+            },
+            {
+              ref: "4.4",
+              q: "Do you keep an inventory of every AI system you build, buy, or use — with a named owner for each one?",
+              hint: "If a system isn't in the inventory, it isn't governed. Auditors will sample systems they find and check them against your list.",
+              fix: "Start an AI system register: name, purpose, owner, data used, in-house or bought in, and current status. Update it whenever a system is added or retired."
+            }
+          ]
+        },
+        {
+          title: "Leadership & AI policy",
+          clause: "Clause 5 · Annex A.2–A.3",
+          blurb: "Leadership commitment, a real AI policy, clear roles, and a safe way to raise concerns — the governance backbone of the standard.",
+          questions: [
+            {
+              ref: "5.1",
+              q: "Has top management visibly committed to responsible AI — approving the policy, funding the work, and reviewing AI governance at leadership level?",
+              hint: "Auditors interview leadership. If executives can't describe their role in AI governance, this clause fails regardless of paperwork.",
+              fix: "Put AI governance on the leadership agenda: policy approval, resourcing decisions, and periodic review, with minutes kept as evidence."
+            },
+            {
+              ref: "5.2 · A.2.2",
+              q: "Do you have a documented AI policy, approved by leadership, communicated to staff, and available to relevant external parties?",
+              hint: "The policy should state your commitments — e.g. fairness, transparency, human oversight, legal compliance — in terms your own business can be measured against.",
+              fix: "Draft a concise AI policy covering your commitments and principles, get it approved at the top, publish it internally, and share it with customers on request."
+            },
+            {
+              ref: "5.3 · A.3.2",
+              q: "Are AI roles and responsibilities assigned and documented — who owns risk, data, model decisions, and incident response?",
+              hint: "Auditors trace a decision or incident and ask who was accountable. Shared or assumed responsibility usually means no responsibility.",
+              fix: "Publish a simple RACI or role list for AI: system owners, data owners, risk owner, and who can halt a system — and keep it current."
+            },
+            {
+              ref: "A.3.3",
+              q: "Can employees raise concerns about an AI system through a defined channel — and are those concerns recorded and acted on?",
+              hint: "A reporting route that nobody uses, or whose reports disappear, scores no better than not having one.",
+              fix: "Set up a named channel for AI concerns (form, inbox, or ethics route), log every report, and track each one to a recorded outcome."
+            }
+          ]
+        },
+        {
+          title: "Risk & impact assessment",
+          clause: "Clause 6 · Annex A.5",
+          blurb: "How you find AI risks, judge their impact on people and society, and turn that into objectives and treatment plans.",
+          questions: [
+            {
+              ref: "6.1",
+              q: "Do you have a defined process for identifying and assessing AI risks — bias, safety, security, misuse, model drift — before and during use?",
+              hint: "The process must be AI-specific. A generic IT risk register that never mentions models, data, or affected people will not satisfy an auditor.",
+              fix: "Document an AI risk process: what gets assessed, when, by whom, and how risks are scored and treated. Apply it to every system in your inventory."
+            },
+            {
+              ref: "A.5.2",
+              q: "Do you assess the impact of AI systems on individuals and society — rights, fairness, wellbeing — not just business risk?",
+              hint: "Impact assessment is where ISO 42001 goes beyond ISO 27001. It is also what the EU AI Act expects for high-risk systems.",
+              fix: "Adopt an AI impact assessment template that asks who is affected, how they could be harmed, and what mitigations apply — and complete it per system."
+            },
+            {
+              ref: "A.5.3 · A.5.4",
+              q: "Are impact assessments documented, kept current, and repeated when a system, its data, or its use changes significantly?",
+              hint: "A single assessment written at launch and never revisited is a common nonconformity once the system has evolved.",
+              fix: "Define triggers for re-assessment (new use case, new data source, major model change) and record each assessment with date, author, and outcome."
+            },
+            {
+              ref: "6.2",
+              q: "Have you set measurable AI objectives — such as fairness thresholds, evaluation pass rates, or incident targets — with plans to reach them?",
+              hint: "Objectives connect the policy to daily work. 'Use AI responsibly' is a value, not an objective an auditor can test.",
+              fix: "Set a handful of measurable AI objectives tied to your policy, each with an owner, a target, and a review date."
+            }
+          ]
+        },
+        {
+          title: "Resources & competence",
+          clause: "Clause 7 · Annex A.4",
+          blurb: "The people, data, tools, and compute behind your AI — and whether the documents that describe them are under control.",
+          questions: [
+            {
+              ref: "7.2 · A.4.6",
+              q: "Do the people who build, deploy, and oversee AI have defined competence requirements and appropriate training?",
+              hint: "Auditors check role requirements against actual training records — including awareness training for staff who only use AI tools.",
+              fix: "Define competence and training requirements per AI role, deliver the training, and keep attendance and completion records."
+            },
+            {
+              ref: "A.4.2–A.4.5",
+              q: "Are the resources your AI systems depend on — data, tools, models, compute, and people — identified and documented?",
+              hint: "Undocumented dependencies surface during incidents. Auditors ask what a system relies on and expect an answer that exists on paper.",
+              fix: "For each AI system, record its key resources: data sources, tooling, infrastructure, and the people who support it."
+            },
+            {
+              ref: "7.5",
+              q: "Are your AI governance documents controlled — versioned, approved, and retrievable when someone asks for them?",
+              hint: "If the policy an auditor is shown differs from the one staff use, document control becomes a finding of its own.",
+              fix: "Keep AI policies and procedures in one controlled location with version history, approval records, and a review cycle."
+            }
+          ]
+        },
+        {
+          title: "AI system life cycle",
+          clause: "Clause 8 · Annex A.6",
+          blurb: "The operational core: how AI systems are designed, tested, released, monitored, documented, and eventually retired.",
+          questions: [
+            {
+              ref: "A.6.3",
+              q: "Do you follow a defined design and development process for AI systems, with responsible-AI checks built into it?",
+              hint: "Auditors look for the checks inside the process — requirements, data review, risk review — not a separate ethics document nobody opens.",
+              fix: "Write down your AI development life cycle with explicit checkpoints for risk, data, and impact review, and use it on a real project end to end."
+            },
+            {
+              ref: "A.6.4",
+              q: "Are AI systems verified and validated against defined criteria before release — including testing for bias, accuracy, and robustness?",
+              hint: "Test results are evidence. 'We tested it and it worked' without recorded criteria and outcomes will not hold up.",
+              fix: "Define acceptance criteria per system (performance, fairness, robustness), record test results against them, and keep sign-off before release."
+            },
+            {
+              ref: "A.6.5",
+              q: "Is deployment controlled — approval steps, release criteria, and a rollback plan if something goes wrong?",
+              hint: "Uncontrolled deployment is where well-tested systems still cause incidents. Auditors ask who approved the last release and how it could be reversed.",
+              fix: "Add a deployment checklist: approvals, release criteria, monitoring in place, and a tested rollback path for every production AI change."
+            },
+            {
+              ref: "A.6.6",
+              q: "Do you monitor AI systems in production for performance drift, errors, and unexpected behaviour?",
+              hint: "Models degrade silently. Monitoring with thresholds and a response route is one of the clearest signals of a mature system.",
+              fix: "Define what you monitor per system (accuracy, drift, error rates, complaints), set alert thresholds, and assign who responds when they trip."
+            },
+            {
+              ref: "A.6.7 · A.6.8",
+              q: "Do you keep technical documentation and records for each AI system — design decisions, data, test results, changes, and incidents?",
+              hint: "Documentation is how an auditor reconstructs what you did. Gaps here undermine strong work everywhere else.",
+              fix: "Create a per-system documentation pack: purpose, design and data decisions, test evidence, change log, and incident history — kept for the system's life."
+            }
+          ]
+        },
+        {
+          title: "Data for AI systems",
+          clause: "Annex A.7",
+          blurb: "Where your data comes from, whether you may use it, its quality and limits, and how it is prepared.",
+          questions: [
+            {
+              ref: "A.7.2 · A.7.3",
+              q: "Do you know where the data used to develop and run your AI comes from — and do you have the right to use it for that purpose?",
+              hint: "Licensing, consent, and lawful basis questions are now routine in customer due diligence as well as audits.",
+              fix: "Record the source, owner, and usage rights for every dataset used in training, tuning, or operation — and remove anything you cannot justify."
+            },
+            {
+              ref: "A.7.4 · A.7.5",
+              q: "Do you check data quality and provenance — accuracy, completeness, representativeness, and known limitations?",
+              hint: "Auditors ask how you know the data was fit for purpose, and what populations or cases it under-represents.",
+              fix: "Add data quality checks and a short provenance note per dataset: origin, collection method, quality results, and known limitations."
+            },
+            {
+              ref: "A.7.6",
+              q: "Is data preparation — cleaning, labelling, sampling, train/test splitting — done under documented rules rather than ad hoc?",
+              hint: "Undocumented preparation is unrepeatable preparation. It also hides labelling bias that later appears as model bias.",
+              fix: "Document your preparation and labelling rules, including who labels, how disagreements are resolved, and how splits are made."
+            }
+          ]
+        },
+        {
+          title: "Transparency & use",
+          clause: "Annex A.8–A.9",
+          blurb: "What users and affected people are told about your AI, how humans stay in control, and how systems are kept to their intended use.",
+          questions: [
+            {
+              ref: "A.8.2",
+              q: "Can you give users and customers clear information about each AI system — what it does, its limits, and when they are interacting with AI?",
+              hint: "Disclosure is increasingly a legal duty (e.g. EU AI Act transparency duties), not just good practice.",
+              fix: "Publish plain-language system information: purpose, capabilities, limitations, and AI disclosure at the point of interaction."
+            },
+            {
+              ref: "A.8.4 · A.9.2",
+              q: "Is there meaningful human oversight where it matters — a person who can review, override, or stop an AI-driven decision?",
+              hint: "A human who rubber-stamps every output is not oversight. Auditors test whether override is real, used, and recorded.",
+              fix: "Define oversight points for consequential decisions: who reviews, what they can change, how overrides are logged, and when the system must stop."
+            },
+            {
+              ref: "A.9.3 · A.9.4",
+              q: "Are AI systems used only for their intended purpose, with a way to catch and address misuse or out-of-scope use?",
+              hint: "Scope creep — a support chatbot quietly making eligibility decisions — is a realistic audit finding and a real-world harm pattern.",
+              fix: "State the intended use and prohibited uses per system, communicate them to users, and review actual usage against them periodically."
+            }
+          ]
+        },
+        {
+          title: "Third parties & customers",
+          clause: "Annex A.10",
+          blurb: "Bought-in models, AI vendors, and the AI promises you make to your own customers.",
+          questions: [
+            {
+              ref: "A.10.2",
+              q: "When you buy AI tools, models, or data, do you assess the supplier's AI practices and record who is responsible for what?",
+              hint: "Using a third-party model does not transfer your accountability. Auditors ask what due diligence you did before adopting it.",
+              fix: "Add AI questions to supplier due diligence (data use, testing, incident history, sub-processors) and record the responsibility split per supplier."
+            },
+            {
+              ref: "A.10.3 · A.10.4",
+              q: "Do contracts with AI suppliers and customers cover AI-specific duties — incident notification, data use, change notification, audit rights?",
+              hint: "Generic SaaS terms rarely mention model changes or AI incidents. That gap appears exactly when something goes wrong.",
+              fix: "Update contract templates with AI clauses: how your data is used, notice of material model changes, incident notification timelines, and audit or information rights."
+            }
+          ]
+        },
+        {
+          title: "Monitoring, audit & improvement",
+          clause: "Clauses 9–10",
+          blurb: "How you check the management system itself — internal audit, management review, and learning from incidents.",
+          questions: [
+            {
+              ref: "9.1 · 9.2",
+              q: "Do you run planned internal audits of your AI management system, carried out by people independent of the work audited?",
+              hint: "Internal audit results are core Stage 2 evidence. An audit programme that exists only on paper is an easy finding.",
+              fix: "Schedule an internal audit cycle covering all clauses, use trained auditors who didn't build what they audit, and keep reports and findings."
+            },
+            {
+              ref: "9.3",
+              q: "Does management formally review AI governance — incidents, audit results, risks, objectives — and record the decisions taken?",
+              hint: "Management review is where leadership commitment becomes evidence. Missing minutes are a classic nonconformity.",
+              fix: "Hold a scheduled management review with a set agenda (incidents, audits, risks, objectives, resources) and keep minutes with actions and owners."
+            },
+            {
+              ref: "10.1 · 10.2",
+              q: "When something goes wrong with an AI system, do you log it, find the root cause, and track corrective action through to closure?",
+              hint: "Auditors sample incidents and follow the thread. Incidents with no recorded follow-up suggest the improvement loop isn't real.",
+              fix: "Run one incident and corrective-action log for AI: what happened, root cause, action taken, owner, and verification that it worked."
+            }
+          ]
+        }
+      ];
+
+      /* Flatten questions with stable ids */
+      var FLAT = [];
+      SECTIONS.forEach(function (s, si) {
+        s.questions.forEach(function (q, qi) {
+          FLAT.push({ id: "s" + si + "q" + qi, si: si, qi: qi, ref: q.ref, q: q.q, hint: q.hint, fix: q.fix });
+        });
+      });
+      var TOTAL = FLAT.length;
+
+      var answers = {};        /* id -> 0..3 or "na" */
+      var profile = { model: "", size: "", iso: "" };
+      var step = -1;           /* -1 intro, 0..8 sections, 9 results */
+      var sawResults = false;
+
+      /* Builder-only questions: these apply only if you design / develop
+         AI in-house. For a "buy" profile they are auto-marked NA.
+           s4q0 = A.6.3 design & development
+           s4q1 = A.6.4 verification & validation
+           s5q2 = A.7.6 data preparation / labelling */
+      var BUILDER_ONLY = [
+        { id: "s4q0", ref: "A.6.3", label: "Design & development (A.6.3)" },
+        { id: "s4q1", ref: "A.6.4", label: "Verification & validation (A.6.4)" },
+        { id: "s5q2", ref: "A.7.6", label: "Data preparation & labelling (A.7.6)" }
+      ];
+      var BUILDER_IDS = BUILDER_ONLY.map(function (b) { return b.id; });
+      var autoNA = {};          /* id -> true for questions auto-marked NA */
+      var autoNAUndone = false; /* true after the user undoes the auto-mark */
+      function applyBuyAutoNA() {
+        BUILDER_IDS.forEach(function (id) {
+          if (answers[id] === undefined) {
+            answers[id] = "na";
+            autoNA[id] = true;
+          }
+        });
+        if (Object.keys(autoNA).length) autoNAUndone = false;
+      }
+      function undoAutoNA() {
+        BUILDER_IDS.forEach(function (id) {
+          if (autoNA[id]) delete answers[id];
+        });
+        autoNA = {};
+        autoNAUndone = true;
+      }
+      function clearAutoNA() {
+        BUILDER_IDS.forEach(function (id) {
+          if (autoNA[id]) delete answers[id];
+        });
+        autoNA = {};
+        autoNAUndone = false;
+      }
+      function autoNACount() { return Object.keys(autoNA).length; }
+
+      var CONTACT_EMAIL = "lawandethicsintech@gmail.com";
+
+      var PROFILE_QS = [
+        { key: "model", q: "Does your company build AI, buy it, or both?", opts: [
+          { v: "build", label: "We build AI", desc: "We develop AI systems or products in-house" },
+          { v: "buy", label: "We buy AI", desc: "We use AI tools, models, or features from vendors" },
+          { v: "both", label: "Both", desc: "We build some AI and buy the rest" }
+        ] },
+        { key: "size", q: "How many people are in your company?", opts: [
+          { v: "Under 20", label: "Under 20", desc: "" },
+          { v: "20–200", label: "20–200", desc: "" },
+          { v: "Over 200", label: "Over 200", desc: "" }
+        ] },
+        { key: "iso", q: "Do you already hold ISO/IEC 27001 certification?", opts: [
+          { v: "Yes", label: "Yes", desc: "" },
+          { v: "In progress", label: "In progress", desc: "" },
+          { v: "No", label: "No", desc: "" }
+        ] }
+      ];
+      function profileBits() {
+        var bits = [];
+        if (profile.model) bits.push({ build: "Builds AI in-house", buy: "Buys AI from vendors", both: "Builds and buys AI" }[profile.model]);
+        if (profile.size) bits.push("Company size: " + profile.size + " people");
+        if (profile.iso) bits.push("ISO 27001: " + profile.iso);
+        return bits;
+      }
+
+      var app = document.getElementById("app");
+      var footnav = document.getElementById("footnav");
+      var navcount = document.getElementById("navcount");
+      var btnBack = document.getElementById("btnback");
+      var btnNext = document.getElementById("btnnext");
+      var btnResults = document.getElementById("btnresults");
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function answeredCount() {
+        return Object.keys(answers).length;
+      }
+      function effScore(id) {
+        var a = answers[id];
+        if (a === undefined) return 0;
+        if (a === "na") return null;
+        return a;
+      }
+      function sectionScore(si) {
+        var pts = 0, max = 0, answered = 0, na = 0;
+        SECTIONS[si].questions.forEach(function (q, qi) {
+          var id = "s" + si + "q" + qi;
+          var a = answers[id];
+          if (a !== undefined) answered++;
+          if (a === "na") { na++; return; }
+          max += 3;
+          pts += (typeof a === "number" ? a : 0);
+        });
+        /* pct is null when every question in the section is "not applicable" —
+           that is "not assessed", never 100%. */
+        return { pct: max === 0 ? null : Math.round((pts / max) * 100), answered: answered, na: na, total: SECTIONS[si].questions.length };
+      }
+      function overallScore() {
+        var pts = 0, max = 0, na = 0, embedded = 0;
+        FLAT.forEach(function (f) {
+          var a = answers[f.id];
+          if (a === "na") { na++; return; }
+          if (a === 3) embedded++;
+          max += 3;
+          pts += (typeof a === "number" ? a : 0);
+        });
+        return { pct: max === 0 ? null : Math.round((pts / max) * 100), na: na, embedded: embedded };
+      }
+      function bandFor(pct) {
+        if (pct === null || pct === undefined) return { key: "na", label: "Not assessed", word: "Not assessed" };
+        if (pct >= 85) return { key: "good", label: "Strong", word: "Strong readiness" };
+        if (pct >= 65) return { key: "mid", label: "Mostly ready", word: "Approaching readiness" };
+        if (pct >= 40) return { key: "warn", label: "Developing", word: "Developing" };
+        return { key: "bad", label: "Major gap", word: "Early stage" };
+      }
+      function fillClass(pct) {
+        if (pct === null || pct === undefined) return "fill-bad";
+        if (pct >= 85) return "fill-good";
+        if (pct >= 65) return "fill-mid";
+        if (pct >= 40) return "fill-warn";
+        return "fill-bad";
+      }
+      function txtClass(pct) {
+        if (pct === null || pct === undefined) return "";
+        if (pct >= 85) return "txt-good";
+        if (pct >= 65) return "";
+        if (pct >= 40) return "txt-warn";
+        return "txt-bad";
+      }
+
+      /* ---------------- Intro ---------------- */
+      function renderIntro() {
+        footnav.classList.add("hidden");
+        app.innerHTML =
+          '<p class="kicker">Free self-assessment · ISO/IEC 42001:2023</p>' +
+          '<h1 class="display">How ready is your company for ISO 42001 certification?</h1>' +
+          '<p class="lede">Thirty plain-language questions mapped to <strong>Clauses 4–10</strong> and the <strong>38 Annex A controls</strong> of the AI management system standard. Answer honestly and get an instant readiness score, a heatmap of your weak areas, and your top gaps in the order an auditor would find them.</p>' +
+          '<ul class="chips">' +
+            '<li><b>30</b> questions</li>' +
+            '<li><b>9</b> areas</li>' +
+            '<li>About <b>10 minutes</b></li>' +
+            '<li>Instant results</li>' +
+          '</ul>' +
+          '<div class="grid2">' +
+            '<div class="panel"><h2>What you get</h2><ul class="getlist">' +
+              '<li><span class="n">1</span><span><b>Overall readiness score</b> — a realistic percentage, not a pass/fail promise.</span></li>' +
+              '<li><span class="n">2</span><span><b>Heatmap by area</b> — governance, risk, data, life cycle, oversight and more.</span></li>' +
+              '<li><span class="n">3</span><span><b>Priority gaps</b> — your weakest items first, each with the first fix and what an auditor will look for.</span></li>' +
+              '<li><span class="n">4</span><span><b>Downloadable summary</b> — take it into your planning or share it with leadership.</span></li>' +
+            '</ul></div>' +
+            '<div class="panel"><h2>Who this is for</h2>' +
+              '<p>Companies that build or buy AI and need to prove they govern it — for certification, for enterprise customer questionnaires, or ahead of EU AI Act duties.</p>' +
+              '<p>It is most useful for teams of roughly 20–200 people, especially those that already run ISO 27001 and are adding AI governance on top.</p>' +
+              '<p>Answer for how things <b>actually work today</b>, not how they are planned to work. Auditors test evidence, not intentions.</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="startrow"><button class="btn" id="startbtn" type="button">Start the assessment</button></div>' +
+          '<p class="byline">Questions before you start? Email <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.</p>' +
+          '<p class="disclaimer"><b>Please read:</b> this checker is a self-assessment readiness indicator. It is not a certification audit, not legal advice, and a high score does not guarantee passing a Stage 1 or Stage 2 audit — only an accredited certification body can certify you. Questions paraphrase the requirements of ISO/IEC 42001:2023 in original wording; the standard itself is published by ISO.</p>';
+        document.getElementById("startbtn").addEventListener("click", function () {
+          renderProfile(); window.scrollTo(0, 0);
+        });
+      }
+
+      /* ---------------- Profile (build vs buy, size, ISO 27001) ---------------- */
+      function renderProfile() {
+        footnav.classList.add("hidden");
+        var html =
+          '<p class="kicker">Before you start</p>' +
+          '<h1 class="display" style="font-size:clamp(28px,5vw,40px)">Three quick questions about your company</h1>' +
+          '<p class="lede">So the questions and your results fit how you actually use AI. Nothing is stored or sent — your answers stay on this page.</p>';
+        PROFILE_QS.forEach(function (pq) {
+          html += '<div class="qcard"><p class="qtext">' + esc(pq.q) + '</p><div class="opts">';
+          pq.opts.forEach(function (o) {
+            var pressed = profile[pq.key] === o.v ? "true" : "false";
+            html += '<button type="button" class="opt" data-pkey="' + pq.key + '" data-val="' + esc(o.v) + '" aria-pressed="' + pressed + '"><span class="dot"></span><span><span class="olabel">' + esc(o.label) + '</span>' + (o.desc ? '<span class="odesc">' + esc(o.desc) + '</span>' : '') + '</span></button>';
+          });
+          html += '</div></div>';
+        });
+        html += '<div class="buyautonote hidden" id="buyautonote"><b>You buy AI — three builder-only questions will be marked “Not applicable” for you automatically:</b> Design &amp; development (A.6.3), Verification &amp; validation (A.6.4), and Data preparation &amp; labelling (A.7.6). They will be excluded from your score, clearly labelled as auto-marked in those sections, and you can undo the auto-mark there and answer them yourself if they do apply to you.</div>';
+        html += '<div class="startrow"><button class="btn" id="profilego" type="button">Continue to the questions</button>' +
+          '<button class="btn ghost" id="profileskip" type="button">Skip</button></div>';
+        app.innerHTML = html;
+        function refreshGo() {
+          var done = PROFILE_QS.every(function (pq) { return profile[pq.key] !== ""; });
+          document.getElementById("profilego").disabled = !done;
+          var note = document.getElementById("buyautonote");
+          if (note) note.classList.toggle("hidden", profile.model !== "buy");
+        }
+        app.querySelectorAll(".opt").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-pkey");
+            profile[key] = btn.getAttribute("data-val");
+            app.querySelectorAll('.opt[data-pkey="' + key + '"]').forEach(function (b) {
+              b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            refreshGo();
+          });
+        });
+        refreshGo();
+        document.getElementById("profilego").addEventListener("click", function () {
+          if (profile.model === "buy") { if (!autoNAUndone) applyBuyAutoNA(); }
+          else { clearAutoNA(); }
+          step = 0; renderSection(); window.scrollTo(0, 0);
+        });
+        document.getElementById("profileskip").addEventListener("click", function () {
+          step = 0; renderSection(); window.scrollTo(0, 0);
+        });
+      }
+
+      /* ---------------- Sections ---------------- */
+      function renderSection() {
+        var s = SECTIONS[step];
+        footnav.classList.remove("hidden");
+        var done = answeredCount();
+        var html =
+          '<div class="progress"><div class="meta"><span>Section ' + (step + 1) + ' of ' + SECTIONS.length + '</span><span>' + done + ' of ' + TOTAL + ' answered</span></div>' +
+          '<div class="track"><div style="width:' + Math.round((done / TOTAL) * 100) + '%"></div></div></div>' +
+          '<div class="sechead"><span class="clause">' + esc(s.clause) + '</span><h2>' + esc(s.title) + '</h2><p>' + esc(s.blurb) + '</p></div>';
+        if (profile.model === "buy" && (step === 4 || step === 5)) {
+          var sectionAuto = BUILDER_ONLY.filter(function (b) { return autoNA[b.id]; });
+          var sectionBuilder = BUILDER_ONLY.filter(function (b) {
+            var f = FLAT.filter(function (x) { return x.id === b.id; })[0];
+            return f && f.si === step;
+          });
+          if (sectionAuto.length) {
+            html += '<div class="buynote"><b>Auto-marked for you because you buy AI:</b> ' +
+              sectionAuto.map(function (b) { return esc(b.label); }).join(", ") +
+              ' in this section ' + (sectionAuto.length === 1 ? 'has' : 'have') + ' been marked “Not applicable” automatically and excluded from your score — you do not need to tap anything. If ' + (sectionAuto.length === 1 ? 'it does' : 'they do') + ' apply to you after all, undo the auto-mark and answer ' + (sectionAuto.length === 1 ? 'it' : 'them') + ' yourself. The other questions in this section, including vendor oversight, still apply in full.' +
+              '<div class="undorow"><button class="btn small ghost" id="undoautobtn" type="button">Undo auto-mark — answer these myself</button></div></div>';
+          } else if (autoNAUndone) {
+            html += '<div class="buynote"><b>Auto-mark undone.</b> The builder-only questions in this section (' +
+              sectionBuilder.map(function (b) { return esc(b.label); }).join(", ") +
+              ') are now yours to answer — or mark “Not applicable to us” yourself if they truly do not apply.' +
+              '<div class="undorow"><button class="btn small ghost" id="reapplyautobtn" type="button">Re-apply auto-mark for builder-only questions</button></div></div>';
+          } else {
+            html += '<p class="buynote"><b>You mainly buy AI.</b> Where a question only applies to building AI in-house, mark “Not applicable to us” — it is excluded from your score rather than counted against you. The vendor-oversight questions still apply in full.</p>';
+          }
+        }
+        s.questions.forEach(function (q, qi) {
+          var id = "s" + step + "q" + qi;
+          var isAuto = !!autoNA[id];
+          html += '<div class="qcard' + (isAuto ? ' is-auto-na' : '') + '" data-qid="' + id + '"><div class="qtop"><span class="ref">' + esc(q.ref) + '</span><p class="qtext">' + esc(q.q) + '</p></div>' +
+            '<p class="qhint"><b>Auditor’s lens:</b> ' + esc(q.hint) + '</p>' +
+            (isAuto ? '<span class="autobadge">Auto-marked “Not applicable” — because you buy AI. Change the answer below if this does apply to you.</span>' : '') +
+            '<div class="opts">';
+          SCALE.forEach(function (o) {
+            var pressed = answers[id] === o.v ? "true" : "false";
+            html += '<button type="button" class="opt" data-qid="' + id + '" data-val="' + o.v + '" aria-pressed="' + pressed + '"><span class="dot"></span><span><span class="olabel">' + o.label + '</span><span class="odesc">' + o.desc + '</span></span></button>';
+          });
+          var naPressed = answers[id] === "na" ? "true" : "false";
+          html += '<button type="button" class="opt na" data-qid="' + id + '" data-val="na" aria-pressed="' + naPressed + '"><span class="dot"></span><span><span class="olabel">Not applicable to us</span></span></button>';
+          html += '</div><p class="unanswered-flag">Not answered yet — it will count as “Not started” in your score.</p></div>';
+        });
+        app.innerHTML = html;
+        markMissing();
+        var undoBtn = document.getElementById("undoautobtn");
+        if (undoBtn) undoBtn.addEventListener("click", function () { undoAutoNA(); renderSection(); window.scrollTo(0, 0); });
+        var reapplyBtn = document.getElementById("reapplyautobtn");
+        if (reapplyBtn) reapplyBtn.addEventListener("click", function () { autoNAUndone = false; applyBuyAutoNA(); renderSection(); window.scrollTo(0, 0); });
+        app.querySelectorAll(".opt").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var qid = btn.getAttribute("data-qid");
+            var raw = btn.getAttribute("data-val");
+            /* A manual tap on an auto-marked question is an undo for that
+               question: it is no longer auto-marked. */
+            if (autoNA[qid]) {
+              delete autoNA[qid];
+              var card0 = btn.closest(".qcard");
+              if (card0) {
+                card0.classList.remove("is-auto-na");
+                var badge = card0.querySelector(".autobadge");
+                if (badge) badge.remove();
+              }
+              if (!Object.keys(autoNA).length) autoNAUndone = true;
+            }
+            answers[qid] = raw === "na" ? "na" : parseInt(raw, 10);
+            var card = btn.closest(".qcard");
+            card.querySelectorAll(".opt").forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+            card.classList.remove("missing");
+            updateNav();
+          });
+        });
+        updateNav();
+      }
+
+      function markMissing() {
+        if (!sawResults) return;
+        app.querySelectorAll(".qcard").forEach(function (card) {
+          var id = card.getAttribute("data-qid");
+          if (answers[id] === undefined) card.classList.add("missing");
+        });
+      }
+
+      function updateNav() {
+        var done = answeredCount();
+        navcount.textContent = done + " / " + TOTAL + " answered";
+        btnBack.textContent = step === 0 ? "Intro" : "Back";
+        btnNext.textContent = step === SECTIONS.length - 1 ? "See my results" : "Continue";
+        btnResults.classList.toggle("hidden", !sawResults);
+        var bar = app.querySelector(".track > div");
+        if (bar) bar.style.width = Math.round((done / TOTAL) * 100) + "%";
+        var meta = app.querySelector(".progress .meta span:last-child");
+        if (meta) meta.textContent = done + " of " + TOTAL + " answered";
+      }
+
+      btnBack.addEventListener("click", function () {
+        if (step <= 0) { step = -1; renderIntro(); }
+        else { step--; renderSection(); }
+        window.scrollTo(0, 0);
+      });
+      btnNext.addEventListener("click", function () {
+        if (step < SECTIONS.length - 1) { step++; renderSection(); }
+        else { step = SECTIONS.length; sawResults = true; renderResults(); }
+        window.scrollTo(0, 0);
+      });
+      btnResults.addEventListener("click", function () {
+        step = SECTIONS.length; renderResults(); window.scrollTo(0, 0);
+      });
+
+      /* ---------------- Results ---------------- */
+      function renderResults() {
+        footnav.classList.add("hidden");
+        var ov = overallScore();
+        var pct = ov.pct;
+        var band = bandFor(pct);
+        var unanswered = TOTAL - answeredCount();
+
+        var bandText = {
+          good: "On paper, you are close to audit-ready. The remaining risk is evidence quality: auditors sample real records, interview owners, and follow incidents end to end. The Remote Gap Analysis — based on documentation only — is the fastest way to find out whether your documented system is ready for that scrutiny.",
+          mid: "The foundations are largely there. Most companies at this level fail Stage 1 on a small number of documented-process gaps rather than on effort — closing your priority gaps below, then running an internal audit, is the realistic path to certification.",
+          warn: "You have real pieces in place, but the management system is not yet joined up: expect significant findings at Stage 1 today. Work through the priority gaps in order — governance and risk process first — before booking a certification body.",
+          bad: "This is a normal starting point, and it is far better to know it now. ISO 42001 is a management system, not a product feature: begin with scope, policy, roles, and your AI inventory, then build risk and life-cycle processes on top.",
+          na: "Too much was marked “Not applicable” to score honestly, so no percentage is shown — a score built on nothing would mislead you. The areas that do apply are assessed below. If the build-focused questions don’t match how you use AI, a short scoping conversation will sort out what actually applies to you."
+        }[band.key];
+
+        var ringStroke = band.key === "na" ? "var(--ink-2)" : "var(--" + (band.key === "mid" ? "accent" : band.key) + ")";
+        var C = 2 * Math.PI * 76;
+        var bits = profileBits();
+        var html =
+          '<p class="kicker">Your results</p>' +
+          '<h1 class="display" style="font-size:clamp(30px,5vw,42px)">ISO 42001 readiness</h1>' +
+          '<div class="scorecard">' +
+            '<div class="ringwrap"><svg width="168" height="168" viewBox="0 0 168 168">' +
+              '<circle class="ring-bg" cx="84" cy="84" r="76" fill="none" stroke-width="13"></circle>' +
+              '<circle class="ring-fg" cx="84" cy="84" r="76" fill="none" stroke-width="13" stroke-linecap="round" stroke="' + ringStroke + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"></circle>' +
+            '</svg><div class="ring-center"><span class="pct">' + (pct === null ? "—" : pct + "%") + '</span><span class="of">' + (pct === null ? "NOT ASSESSED" : "READINESS") + '</span></div></div>' +
+            '<div class="scoreinfo"><span class="band ' + band.key + '">' + band.word + '</span>' +
+            '<h2>' + bandHeadline(band.key) + '</h2><p>' + bandText + '</p>' +
+            (bits.length ? '<p style="margin-top:10px"><b>Your profile:</b> ' + esc(bits.join(" · ")) + '.</p>' : '') +
+            (ov.na > 0 ? '<p style="margin-top:10px"><b>' + ov.na + ' answer' + (ov.na === 1 ? "" : "s") + ' marked “Not applicable”</b> — excluded from the score, not counted for or against you. The count per area is shown in the heatmap below.' + (autoNACount() > 0 ? ' ' + autoNACount() + ' of ' + (autoNACount() === 1 ? 'that was' : 'those were') + ' auto-marked because you buy AI: ' + BUILDER_ONLY.filter(function (b) { return autoNA[b.id]; }).map(function (b) { return esc(b.label); }).join(", ") + '. Use “Review my answers” below to change any of them.' : '') + '</p>' : '') +
+            (unanswered > 0 ? '<p style="margin-top:10px"><b>' + unanswered + ' question' + (unanswered === 1 ? "" : "s") + ' left unanswered</b> — counted as “Not started”. Use “Review my answers” below to complete them and sharpen the score.</p>' : '') +
+            '</div></div>';
+
+        /* All-"Defined" caution: a 65%+ score with nothing at Embedded level
+           is documented intent, not audit-ready evidence. */
+        if (pct !== null && pct >= 65 && ov.embedded === 0) {
+          html += '<div class="flagbox"><b>Not yet audit-ready, despite the score.</b> Every one of your answers sits at “Defined” or below — documented, but nothing yet at “Embedded” level, where the practice is followed and evidenced day to day. Auditors test evidence in use, not documents on a shelf, so treat this result as a strong plan rather than proof. The fastest check is the Remote Gap Analysis — based on documentation only — against your real documents.</div>';
+        }
+
+        /* Heatmap */
+        html += '<h2 class="sectiontitle">Readiness by area</h2><p class="sectionsub">Where you are strong, and where a certification audit would concentrate its findings.</p><div class="heat">';
+        SECTIONS.forEach(function (s, si) {
+          var sc = sectionScore(si);
+          var b = bandFor(sc.pct);
+          html += '<div class="heatrow"><div class="hname">' + esc(s.title) + '<span class="hclause">' + esc(s.clause) + '</span></div>' +
+            '<div class="hpct">' + (sc.pct === null ? "—" : sc.pct + "%") + '</div>' +
+            '<div class="hbar"><div class="' + fillClass(sc.pct) + '" style="width:' + (sc.pct === null ? 0 : sc.pct) + '%"></div></div>' +
+            '<div class="hband ' + txtClass(sc.pct) + '"><b>' + b.label + '</b>' + (sc.answered < sc.total ? ' · ' + (sc.total - sc.answered) + ' unanswered' : '') + (sc.na > 0 ? ' · ' + sc.na + ' not applicable' : '') + '</div></div>';
+        });
+        html += '</div>';
+
+        /* Priority gaps */
+        var gaps = FLAT.filter(function (f) {
+          var s = effScore(f.id);
+          return s !== null && s <= 1;
+        }).sort(function (a, b) {
+          var sa = effScore(a.id), sb = effScore(b.id);
+          if (sa !== sb) return sa - sb;
+          return a.si - b.si;
+        }).slice(0, 8);
+
+        html += '<h2 class="sectiontitle">Your priority gaps</h2>';
+        if (gaps.length === 0 && pct === null) {
+          /* Everything was marked NA: there is no assessed basis for a
+             "no gaps" claim, so do not use the clean-bill-of-health wording. */
+          html += '<p class="sectionsub">Not assessed: every question was marked “Not applicable”, so no priority gaps can be identified from this assessment. That does not mean there are no gaps — it means nothing was assessed. Check that the “Not applicable” answers are correct for your scope, or book a short scoping conversation to confirm what actually applies to you.</p>';
+        } else if (gaps.length === 0) {
+          html += '<p class="sectionsub">No critical gaps: nothing scored “Not started” or “Ad hoc”. Your remaining work is deepening evidence quality in the areas below 85%.</p>';
+        } else {
+          html += '<p class="sectionsub">The items most likely to become audit findings, weakest first. Each one names the first fix — not the whole remediation plan.</p>';
+          gaps.forEach(function (f, i) {
+            var state = answers[f.id] === undefined ? "Not answered" : SCALE[answers[f.id]].label;
+            html += '<div class="gapitem"><span class="rank">' + (i + 1) + '</span><div>' +
+              '<h3><span class="ref">' + esc(f.ref) + '</span> ' + esc(f.q) + '</h3>' +
+              '<p><b>Your answer:</b> ' + state + '. <b>First fix:</b> ' + esc(f.fix) + '</p></div></div>';
+          });
+        }
+
+        /* Strengths */
+        var strengths = FLAT.filter(function (f) { return answers[f.id] === 3; });
+        if (strengths.length > 0) {
+          html += '<h2 class="sectiontitle">What is already embedded</h2><p class="sectionsub">Keep the evidence behind these current — auditors will sample them.</p><ul class="strengths">';
+          strengths.slice(0, 10).forEach(function (f) {
+            html += '<li>' + esc(SECTIONS[f.si].title) + ' · ' + esc(f.ref) + '</li>';
+          });
+          if (strengths.length > 10) html += '<li>+' + (strengths.length - 10) + ' more</li>';
+          html += '</ul>';
+        }
+
+        /* Actions */
+        html += '<div class="resultactions">' +
+          '<button class="btn" id="dlbtn" type="button">Download my summary (PDF)</button>' +
+          '<button class="btn ghost" id="reviewbtn" type="button">Review my answers</button>' +
+          '<button class="btn ghost" id="restartbtn" type="button">Start again</button>' +
+        '</div>' +
+        '<p class="savehint">Download your summary before closing this page — answers are kept only while it is open. The PDF is a summary of your self-assessment answers only — not a full report, and not a validation of your documentation or evidence.</p>';
+
+        /* CTA — contact is by email: the buttons open a pre-filled message
+           in the reader's own mail app. */
+        var scoreLine = pct === null
+          ? "My checker result: not assessed (too many areas marked not applicable)."
+          : "My checker result: " + pct + "% — " + band.word + ".";
+        var gapLines = gaps.slice(0, 5).map(function (f) { return "- " + f.ref + " — " + SECTIONS[f.si].title; });
+        /* Every enquiry is offered four ways, so nobody is stuck if they
+           have no default mail app: Gmail web compose, Outlook web compose,
+           mailto:, or copying the address. All carry the same pre-filled
+           subject and body (score, profile, top gaps). */
+        function enquiry(subject, intro) {
+          var body = intro + "\n\n" + scoreLine +
+            (bits.length ? "\n" + bits.join("\n") : "") +
+            (gapLines.length ? "\n\nMy top gaps from the checker:\n" + gapLines.join("\n") : "") +
+            "\n\nCompany: \nYour name: \nAnything else to add: ";
+          var to = encodeURIComponent(CONTACT_EMAIL);
+          var su = encodeURIComponent(subject);
+          var bd = encodeURIComponent(body);
+          return {
+            mailto: "mailto:" + CONTACT_EMAIL + "?subject=" + su + "&amp;body=" + bd,
+            gmail: "https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=" + to + "&amp;su=" + su + "&amp;body=" + bd,
+            outlook: "https://outlook.live.com/mail/0/deeplink/compose?to=" + to + "&amp;subject=" + su + "&amp;body=" + bd
+          };
+        }
+        function mailOptHtml(title, sub, links) {
+          return '<div class="mailopt"><h3>' + title + '</h3>' +
+            '<p class="mailoptsub">' + sub + '</p>' +
+            '<div class="ctabtns">' +
+              '<a class="btn" href="' + links.gmail + '" target="_blank" rel="noopener">Open in Gmail</a>' +
+              '<a class="btn ghostlight" href="' + links.outlook + '" target="_blank" rel="noopener">Open in Outlook on the web</a>' +
+              '<a class="btn ghostlight" href="' + links.mailto + '">Open in my mail app</a>' +
+              '<button class="btn ghostlight copybtn" type="button">Copy email address</button>' +
+            '</div>' +
+            '<p class="addrline">Or copy the email address yourself: <span class="plainmail">' + CONTACT_EMAIL + '</span></p></div>';
+        }
+        var mailCall = enquiry("Free 30-min ISO 42001 gap-review call",
+          "Hello,\n\nI took the free ISO 42001 readiness checker and would like to book the free 30-minute gap-review call. A few times that work for me are:");
+        var mailGap = enquiry("Remote Gap Analysis (documentation only) — enquiry",
+          "Hello,\n\nI took the free ISO 42001 readiness checker and I am interested in the Remote Gap Analysis, based on documentation only (fixed fee, quoted by scope \u2014 please send me a quote; scope: up to 2 AI systems, 1 site, under 50 staff; larger scope quoted separately). I can share our AI management system documentation and evidence for review.");
+
+        html += '<div class="cta"><h2>A score tells you where you stand. A gap analysis shows you the proof.</h2>' +
+          '<p>This free checker covers breadth — and it only sees what you say about your system. The <b>Remote Gap Analysis, based on documentation only</b>, checks what you can prove: every requirement of ISO/IEC 42001 — Clauses 4–10 and the Annex A controls — is validated against your actual documentation and evidence, the way a Stage 1 audit examines it. Fully remote and asynchronous. Start with a free 30-minute call: bring your downloaded summary and we will walk through your top gaps and what closing them takes.</p>' +
+          '<div class="prices">' +
+            '<div class="prow"><span><b>Remote Gap Analysis — based on documentation only</b> — one service, fixed fee quoted by scope for the defined small scope below. Larger scope is quoted separately before any work starts, so there are no surprises.</span><span class="pamt">Price on request</span></div>' +
+          '</div>' +
+          '<p class="scope"><b>Fixed fee, quoted by scope — enquire for a quote.</b> The defined scope is: up to 2 AI systems in scope, 1 site, and under 50 staff. If you have more AI systems, more sites, or 50+ staff, email first for a separate quote — larger scope is quoted separately.</p>' +
+          '<div class="disc">' +
+            '<div class="discbox"><h3>What IS included</h3><ul>' +
+              '<li>Remote review of your documentation and evidence against <b>every</b> ISO/IEC 42001 requirement — Clauses 4–10 and the Annex A controls</li>' +
+              '<li>Validation for each requirement: <b>met / partial / missing</b>, plus exactly what evidence is still needed</li>' +
+              '<li>Written gap report with Stage 1 findings</li>' +
+              '<li>Clear go / no-go recommendation for certification</li>' +
+              '<li>Prioritised 30 / 60 / 90-day fix plan</li>' +
+              '<li>Recorded walkthrough of the report</li>' +
+              '<li>14 days of email follow-up after delivery</li>' +
+              '<li>AI-assisted pre-read, with human validation and sign-off — every finding is checked and signed off; the AI does not decide</li>' +
+            '</ul></div>' +
+            '<div class="discbox"><h3>What is NOT included</h3><ul>' +
+              '<li>No site visit and no on-site work of any kind</li>' +
+              '<li>No staff interviews</li>' +
+              '<li>No mock audit</li>' +
+              '<li>No Stage 2 audit</li>' +
+              '<li>No certification — only an accredited certification body can certify you</li>' +
+              '<li>No implementation, and no writing policies or documents for you — the report tells you what to fix; fixing it stays with you</li>' +
+            '</ul><p style="margin:10px 0 0;font-size:14px;opacity:.92">Everything is remote and asynchronous, based on documentation only. If you need any of the items on this list, this service is not the right fit.</p></div>' +
+          '</div>' +
+          '<div class="mailopts">' +
+            mailOptHtml("Book the free 30-min gap-review call", "No Outlook or mail app needed — pick whichever way you normally email. Every option opens the same pre-filled message with your score, profile, and top gaps; nothing is sent until you press send.", mailCall) +
+            mailOptHtml("Ask about the Remote Gap Analysis — Price on request", "Same choices here: Gmail, Outlook on the web, your own mail app, or copy the address and write from anywhere. The pre-filled message includes your checker result and top gaps.", mailGap) +
+          '</div>' +
+          '<p class="mail">Email address, in plain text so you can copy it manually: <span class="plainmail">' + CONTACT_EMAIL + '</span></p></div>';
+
+        html += '<p class="disclaimer"><b>Remember:</b> this is a self-assessment readiness indicator, not a certification, a legal opinion, or a guarantee of passing Stage 1 or Stage 2. Readiness work and certification must stay independent — the accredited certification body that certifies you cannot be the same party that prepared you.</p>';
+
+        app.innerHTML = html;
+
+        /* Animate ring */
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            var fg = app.querySelector(".ring-fg");
+            if (fg) fg.style.strokeDashoffset = (C * (1 - (pct || 0) / 100)).toFixed(1);
+          });
+        });
+
+        /* Copy-address buttons: clipboard API with a textarea fallback.
+           The button itself shows the "Copied" confirmation. */
+        app.querySelectorAll(".copybtn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            function done(ok) {
+              var orig = "Copy email address";
+              btn.textContent = ok ? "Copied \u2713 \u2014 " + CONTACT_EMAIL : "Copy failed \u2014 address is shown below";
+              setTimeout(function () { btn.textContent = orig; }, 3000);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(CONTACT_EMAIL).then(function () { done(true); }, function () { fallback(); });
+            } else { fallback(); }
+            function fallback() {
+              try {
+                var ta = document.createElement("textarea");
+                ta.value = CONTACT_EMAIL;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed"; ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                var ok = document.execCommand("copy");
+                document.body.removeChild(ta);
+                done(!!ok);
+              } catch (e) { done(false); }
+            }
+          });
+        });
+
+        document.getElementById("reviewbtn").addEventListener("click", function () {
+          step = 0; renderSection(); window.scrollTo(0, 0);
+        });
+        document.getElementById("restartbtn").addEventListener("click", function () {
+          answers = {}; autoNA = {}; autoNAUndone = false; sawResults = false; step = -1; renderIntro(); window.scrollTo(0, 0);
+        });
+        document.getElementById("dlbtn").addEventListener("click", downloadSummary);
+      }
+
+      function bandHeadline(key) {
+        return {
+          good: "Close to audit-ready — now prove it holds up",
+          mid: "Solid foundations, a short list of real gaps",
+          warn: "Real pieces in place, system not yet joined up",
+          bad: "Early stage — start with governance basics",
+          na: "Not assessed — too much marked not applicable"
+        }[key];
+      }
+
+      /* ---------------- Downloadable summary (PDF) ---------------- */
+      /* Hand-rolled PDF writer — standard Helvetica, WinAnsi text, no library.
+         The download is a genuine PDF summary of the self-assessment. */
+      function pdfClean(str) {
+        var map = {
+          "\u2018": "\u0091", "\u2019": "\u0092", "\u201C": "\u0093", "\u201D": "\u0094",
+          "\u2013": "\u0096", "\u2014": "\u0097", "\u2026": "\u0085", "\u2022": "\u0095",
+          "\u00A0": " "
+        };
+        return String(str)
+          .replace(/[\u2018\u2019\u201C\u201D\u2013\u2014\u2026\u2022\u00A0]/g, function (c) { return map[c]; })
+          .replace(/[^\x20-\x7E\xA0-\xFF\u0085\u0091-\u0097]/g, "");
+      }
+      function pdfEsc(str) {
+        return pdfClean(str).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+      }
+      var pdfMeasure = document.createElement("canvas").getContext("2d");
+      function pdfWidth(str, bold, size) {
+        pdfMeasure.font = (bold ? "700 " : "400 ") + size + "px Helvetica, Arial, sans-serif";
+        return pdfMeasure.measureText(str).width * 1.01;
+      }
+      function pdfWrap(text, bold, size, maxW) {
+        var words = String(text).split(/\s+/), lines = [], cur = "";
+        words.forEach(function (w) {
+          var trial = cur ? cur + " " + w : w;
+          if (pdfWidth(trial, bold, size) <= maxW || !cur) { cur = trial; }
+          else { lines.push(cur); cur = w; }
+        });
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function downloadSummary() {
+        var ov = overallScore();
+        var pct = ov.pct;
+        var band = bandFor(pct);
+        var dateStr = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+        var PW = 595, PH = 842, M = 54, CW = PW - M * 2;
+        var INK = "0.082 0.133 0.176", INK2 = "0.267 0.337 0.373", ACCENT = "0.043 0.333 0.388",
+            GOOD = "0.110 0.478 0.267", WARN = "0.588 0.412 0.039", BAD = "0.690 0.200 0.153",
+            LINEC = "0.827 0.859 0.871", BARBG = "0.914 0.929 0.933", WARNBG = "0.969 0.925 0.824",
+            WARNDK = "0.350 0.230 0.020";
+        function bandColor(p) {
+          if (p === null || p === undefined) return BAD;
+          if (p >= 85) return GOOD;
+          if (p >= 65) return ACCENT;
+          if (p >= 40) return WARN;
+          return BAD;
+        }
+        var pages = [], ops = "", y = PH - M;
+        function num(v) { return Math.round(v * 10) / 10; }
+        function newPage() { pages.push(ops); ops = ""; y = PH - M; }
+        function text(str, x, baseline, bold, size, color) {
+          ops += "BT /" + (bold ? "F2" : "F1") + " " + size + " Tf " + color + " rg " + num(x) + " " + num(baseline) + " Td (" + pdfEsc(str) + ") Tj ET\n";
+        }
+        function para(str, o) {
+          o = o || {};
+          var bold = !!o.bold, size = o.size || 11, lead = o.leading || size * 1.45,
+              color = o.color || INK, x = o.x || M, w = o.width || CW;
+          if (o.gapBefore) y -= o.gapBefore;
+          pdfWrap(str, bold, size, w).forEach(function (line) {
+            if (y < M + size) newPage();
+            text(line, x, y, bold, size, color);
+            y -= lead;
+          });
+          if (o.gapAfter) y -= o.gapAfter;
+        }
+        function heading(str) {
+          if (y < M + 64) newPage();
+          y -= 18;
+          text(str, M, y, true, 15, INK);
+          y -= 8;
+          ops += LINEC + " RG 0.7 w " + M + " " + num(y) + " m " + (M + CW) + " " + num(y) + " l S\n";
+          y -= 21;
+        }
+
+        /* Header */
+        para("ISO/IEC 42001:2023 \u00B7 AI management system readiness self-assessment", { size: 9.5, color: INK2, gapAfter: 2 });
+        para("Readiness summary", { bold: true, size: 26, leading: 30, gapBefore: 10, gapAfter: 2 });
+        para("Completed " + dateStr + " \u00B7 Free ISO/IEC 42001 readiness checker", { size: 10, color: INK2, gapAfter: 8 });
+
+        /* Warning box — this is a summary only, not a full report */
+        var warnTitle = "WARNING \u2014 SUMMARY REPORT ONLY, NOT A FULL REPORT";
+        var warnBody = "This PDF is a summary of the answers you gave in the free ISO 42001 readiness checker. It is based entirely on self-assessment: no documentation or evidence has been reviewed or validated, and no answer has been verified by an auditor. It is NOT a full report, and it is NOT a Remote Gap Analysis. A full report is produced only by the Remote Gap Analysis (based on documentation only), in which every ISO/IEC 42001 requirement is validated against your actual documentation and evidence.";
+        var warnLines = pdfWrap(warnBody, false, 10, CW - 28);
+        var boxH = 14 + 15 + warnLines.length * 14.5 + 12;
+        if (y - boxH < M) newPage();
+        var boxTop = y + 12, boxBot = boxTop - boxH;
+        ops += WARNBG + " rg " + M + " " + num(boxBot) + " " + CW + " " + num(boxH) + " re f\n";
+        ops += WARN + " RG 1.2 w " + M + " " + num(boxBot) + " " + CW + " " + num(boxH) + " re S\n";
+        text(warnTitle, M + 14, y, true, 10.5, WARNDK);
+        y -= 15;
+        warnLines.forEach(function (line) { text(line, M + 14, y, false, 10, INK); y -= 14.5; });
+        y = boxBot - 28;
+
+        /* Score */
+        if (y < M + 44) newPage();
+        y -= 10;
+        var scoreTxt = pct === null ? "\u2014" : pct + "%";
+        text(scoreTxt, M, y, true, 38, bandColor(pct));
+        text(band.word, M + pdfWidth(scoreTxt, true, 38) + 14, y, true, 14, INK);
+        y -= 24;
+
+        var bits = profileBits();
+        if (bits.length) para("Your profile: " + bits.join(" \u00B7 "), { size: 10.5, color: INK2, gapAfter: 4 });
+        if (ov.na > 0) {
+          para(ov.na + " answer" + (ov.na === 1 ? "" : "s") + " marked \u201CNot applicable\u201D \u2014 excluded from the score, not counted for or against you." + (autoNACount() > 0 ? " " + autoNACount() + " of those were auto-marked because you buy AI: " + BUILDER_ONLY.filter(function (b) { return autoNA[b.id]; }).map(function (b) { return b.label; }).join(", ") + "." : ""), { size: 10.5, gapAfter: 4 });
+        }
+        if (pct !== null && pct >= 65 && ov.embedded === 0) {
+          para("Caution: this score rests entirely on \u201CDefined\u201D answers \u2014 documented, but nothing yet at \u201CEmbedded\u201D level. Auditors test evidence in use, so treat this as not yet audit-ready.", { size: 10.5, color: WARNDK, gapAfter: 4 });
+        }
+
+        /* Readiness by area — the heatmap, as bars */
+        heading("Readiness by area");
+        SECTIONS.forEach(function (s, si) {
+          var sc = sectionScore(si);
+          var sb = bandFor(sc.pct);
+          if (y < M + 36) newPage();
+          text(s.title, M, y, true, 11, INK);
+          var pctTxt = sc.pct === null ? "\u2014" : sc.pct + "%";
+          text(pctTxt, M + CW - pdfWidth(pctTxt, true, 11), y, true, 11, bandColor(sc.pct));
+          y -= 13;
+          var sub = s.clause + "  \u00B7  " + sb.label + (sc.na > 0 ? "  \u00B7  " + sc.na + " not applicable" : "") + (sc.answered < sc.total ? "  \u00B7  " + (sc.total - sc.answered) + " unanswered" : "");
+          text(sub, M, y, false, 8.5, INK2);
+          y -= 7;
+          ops += BARBG + " rg " + M + " " + num(y - 6) + " " + CW + " 6 re f\n";
+          if (sc.pct) ops += bandColor(sc.pct) + " rg " + M + " " + num(y - 6) + " " + num(CW * sc.pct / 100) + " 6 re f\n";
+          y -= 21;
+        });
+
+        /* Priority gaps */
+        heading("Priority gaps (scored Not started / Ad hoc)");
+        var gaps = FLAT.filter(function (f) {
+          var s = effScore(f.id);
+          return s !== null && s <= 1;
+        }).sort(function (a, b) { return effScore(a.id) - effScore(b.id) || a.si - b.si; });
+        if (gaps.length === 0 && pct === null) {
+          para("Not assessed \u2014 every question was marked \u201CNot applicable\u201D, so no priority gaps could be identified. This does not mean there are no gaps; it means the assessment did not cover any applicable area.", { size: 10.5 });
+        } else if (gaps.length === 0) {
+          para("No items scored \u201CNot started\u201D or \u201CAd hoc\u201D.", { size: 10.5 });
+        } else {
+          gaps.forEach(function (f, i) {
+            var state = answers[f.id] === undefined ? "Not answered" : SCALE[answers[f.id]].label;
+            para((i + 1) + ". [" + f.ref + "] " + f.q, { bold: true, size: 10.5, leading: 14 });
+            para("Your answer: " + state + ". First fix: " + f.fix, { size: 10.5, leading: 14, x: M + 14, width: CW - 14, gapAfter: 7 });
+          });
+        }
+
+        /* All answers */
+        heading("All answers");
+        FLAT.forEach(function (f) {
+          var a = answers[f.id];
+          var state = a === undefined ? "Not answered" : a === "na" ? (autoNA[f.id] ? "Not applicable \u2014 auto-marked (you buy AI)" : "Not applicable") : SCALE[a].label;
+          if (y < M + 28) newPage();
+          text(f.ref, M, y, true, 9.5, ACCENT);
+          text(state, M + CW - pdfWidth(state, false, 9.5), y, false, 9.5, INK2);
+          y -= 12.5;
+          para(f.q, { size: 9.5, color: INK2, leading: 12.5, gapAfter: 6 });
+        });
+
+        /* Next steps — the single paid service, fully disclosed */
+        heading("Next steps \u2014 Remote Gap Analysis (documentation only)");
+        para("One paid service: the Remote Gap Analysis, based on documentation only \u2014 Fixed fee, quoted by scope \u2014 enquire for a quote. Price on request. Defined scope: up to 2 AI systems, 1 site, and under 50 staff. Larger scope (more AI systems, more sites, or 50+ staff) is quoted separately before any work starts. Fully remote and asynchronous.", { size: 10.5, gapAfter: 6 });
+        para("What IS included:", { bold: true, size: 10.5, gapAfter: 2 });
+        [
+          "Remote review of your documentation and evidence against every ISO/IEC 42001 requirement \u2014 Clauses 4\u201310 and the Annex A controls",
+          "Validation for each requirement: met / partial / missing, plus what evidence is still needed",
+          "Written gap report with Stage 1 findings",
+          "Go / no-go recommendation for certification",
+          "Prioritised 30/60/90-day fix plan",
+          "Recorded walkthrough of the report",
+          "14 days of email follow-up after delivery",
+          "AI-assisted pre-read, with human validation and sign-off \u2014 every finding is checked and signed off"
+        ].forEach(function (item) { para("\u2022  " + item, { size: 10.5, leading: 14, x: M + 10, width: CW - 10, gapAfter: 2 }); });
+        para("What is NOT included:", { bold: true, size: 10.5, gapBefore: 6, gapAfter: 2 });
+        [
+          "No site visit",
+          "No staff interviews",
+          "No mock audit",
+          "No Stage 2 audit",
+          "No certification \u2014 only an accredited certification body can certify you",
+          "No implementation, and no writing policies or documents for you",
+          "No on-site work of any kind"
+        ].forEach(function (item) { para("\u2022  " + item, { size: 10.5, leading: 14, x: M + 10, width: CW - 10, gapAfter: 2 }); });
+        para("To book a free 30-minute gap-review call or ask about the Remote Gap Analysis, email " + CONTACT_EMAIL + " and attach this summary.", { size: 10.5, gapBefore: 6, gapAfter: 4 });
+        para("Disclaimer: this summary is a self-assessment readiness indicator only. It is not a full report, not a certification audit, not legal advice, and does not guarantee passing a Stage 1 or Stage 2 audit. Only an accredited certification body can issue ISO/IEC 42001 certification. Questions paraphrase ISO/IEC 42001:2023 in original wording.", { size: 9, color: INK2, gapBefore: 10 });
+
+        /* Assemble the PDF, with a footer on every page */
+        pages.push(ops);
+        var total = pages.length;
+        var footBase = "ISO 42001 readiness summary \u2014 summary only, not a full report \u00B7 Page ";
+        var finalPages = pages.map(function (content, i) {
+          var f = footBase + (i + 1) + " of " + total;
+          return content + "BT /F1 8 Tf " + INK2 + " rg " + num((PW - pdfWidth(f, false, 8)) / 2) + " 30 Td (" + pdfEsc(f) + ") Tj ET\n";
+        });
+        var objs = [];
+        objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+        objs[2] = "<< /Type /Pages /Kids [" + finalPages.map(function (_, i) { return (5 + i * 2) + " 0 R"; }).join(" ") + "] /Count " + total + " >>";
+        objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+        objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+        finalPages.forEach(function (content, i) {
+          var pid = 5 + i * 2, cid = 6 + i * 2;
+          objs[pid] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + cid + " 0 R >>";
+          objs[cid] = "<< /Length " + content.length + " >>\nstream\n" + content + "endstream";
+        });
+        var pdf = "%PDF-1.4\n", offsets = [0], n, m, off;
+        for (n = 1; n < objs.length; n++) {
+          offsets[n] = pdf.length;
+          pdf += n + " 0 obj\n" + objs[n] + "\nendobj\n";
+        }
+        var xrefPos = pdf.length;
+        pdf += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+        for (m = 1; m < objs.length; m++) {
+          off = String(offsets[m]);
+          while (off.length < 10) off = "0" + off;
+          pdf += off + " 00000 n \n";
+        }
+        pdf += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+        var bytes = new Uint8Array(pdf.length);
+        for (var b = 0; b < pdf.length; b++) bytes[b] = pdf.charCodeAt(b) & 255;
+        var blob = new Blob([bytes], { type: "application/pdf" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "iso-42001-readiness-summary.pdf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      }
+
+      renderIntro();
+    </script>
+  </body>
+</html>
